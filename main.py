@@ -1,1 +1,1 @@
-#TO DO: Saturday- Code basic game loop
+#TO DO: Saturday - Code basic game loop , add NPCs (code npcs), add Land, add moveable camera for land (x-offset)
