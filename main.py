@@ -10,7 +10,16 @@ venv_py = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".venv", "Scr
 if os.path.exists(venv_py) and os.path.abspath(sys.executable) != os.path.abspath(venv_py):
     sys.exit(subprocess.call([venv_py, os.path.abspath(__file__)]))
 
+
+
 pygame.init()
+
+
+
+pygame.mixer.music.load("assets/music/simulation1.mp3")
+pygame.mixer.music.set_volume(0.5)
+pygame.mixer.music.play(-1)
+
 
 screen = pygame.display.set_mode((1280, 720))
 pygame.display.set_caption("simulation")
