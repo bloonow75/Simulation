@@ -28,7 +28,7 @@ museum_txr = pygame.transform.scale_by(museum_txr, 5)
 
 inside_bg = pygame.image.load("assets/land/background.png")
 inside_bg = pygame.transform.scale_by(inside_bg, 5)
-
+hud = pygame.image.load("assets/player/hud.png").convert_alpha()
 
 
 walking = False
@@ -100,6 +100,7 @@ while run:
     screen.blit(background_outside, (0,0))
 
     if player_is_outside == False:
+        
         screen.blit(inside_bg,(1280 + x, 0))
         screen.blit(inside_bg,(2880 + x, 0))
         screen.blit(inside_bg,(4480 + x, 0))
@@ -120,7 +121,8 @@ while run:
     if player_is_outside == False:
             pygame.draw.rect(screen, (0, 0, 0), (0, 0, x + 1280, 720))
             
-    
+    if player_is_outside == False:
+        screen.blit(hud,(0,0))
 
 
     pygame.display.flip()
