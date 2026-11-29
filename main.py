@@ -5,6 +5,11 @@
 
 
 import pygame
+import os, sys, subprocess
+venv_py = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".venv", "Scripts", "python.exe")
+if os.path.exists(venv_py) and os.path.abspath(sys.executable) != os.path.abspath(venv_py):
+    sys.exit(subprocess.call([venv_py, os.path.abspath(__file__)]))
+
 pygame.init()
 
 screen = pygame.display.set_mode((1280, 720))
