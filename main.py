@@ -1,4 +1,9 @@
 #TO DO: Saturday - Code basic game loop , add NPCs (code npcs), add Land, add moveable camera for land (x-offset)
+
+#Bugs!! - Player is stuck in move stance when not moving
+
+
+
 import pygame
 pygame.init()
 
@@ -12,15 +17,17 @@ background_outside = pygame.transform.scale(background_outside, (1280, 720))
 floor = pygame.image.load("assets/land/floor.png")
 floor = pygame.transform.scale_by(floor, 5)
 
-pl_test = pygame.image.load("assets/player/default0.png").convert_alpha()
-pl_test = pygame.transform.scale_by(pl_test, 5)
 
 pl_txr = [pygame.image.load("assets/player/default0.png").convert_alpha() , 
             pygame.image.load("assets/player/default1.png").convert_alpha() ,
             pygame.image.load("assets/player/default0.png").convert_alpha() ,
             pygame.image.load("assets/player/default2.png").convert_alpha()]
 
+museum_txr = pygame.image.load("assets/land/museum.png")
+museum_txr = pygame.transform.scale_by(museum_txr, 5)
 
+inside_bg = pygame.image.load("assets/land/background.png")
+inside_bg = pygame.transform.scale_by(inside_bg, 5)
 
 
 
@@ -44,19 +51,23 @@ while run:
     
     if walking == False:
         pl_txr_trn = 0
-        
+    if not keys[pygame.K_a] or keys[pygame.K_LEFT] or not keys[pygame.K_d] or keys[pygame.K_RIGHT]:
+            walking = False   
     if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
         walking = True
+        if pl_txr_trn == 0:
+            pl_txr_trn = 1
         pl_txr_trn += 0.1
         look = "right"
         if x_player <= 960:
             x_player += 5
         if x_player > 960:
-            x -= 5
-    
-
+            if not (keys[pygame.K_a] or keys[pygame.K_LEFT]) and (keys[pygame.K_d] or keys[pygame.K_RIGHT]):
+                x -= 5
     if keys[pygame.K_a] or keys[pygame.K_LEFT]:
         walking = True
+        if pl_txr_trn == 0:
+            pl_txr_trn = 1
         pl_txr_trn += 0.1
         look = "left"
         if x_player >= 320:
@@ -65,27 +76,51 @@ while run:
             x += 5
             if x >= 0 and x_player >= 0:
                 x_player -= 5
-    
+    if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and (keys[pygame.K_d] or keys[pygame.K_RIGHT]):
+        walking = 0
+        pl_txr_trn = 0
+        
 
     if x >= 0:
         x = 0
 
     if walking == True:
         if int(pl_txr_trn) > 3:
-            pl_txr_trn = 0
+            pl_txr_trn = 0.1
     
-    if player_is_outside == True:
-        screen.blit(background_outside, (0,0))
+    if (x * -1 + x_player) >= 1300 and player_is_outside == True:
+        player_is_outside = False
+    elif (x * -1 + x_player) <= 1280 and player_is_outside == False:
+        player_is_outside = True
+
     
+        
+        
+    
+    screen.blit(background_outside, (0,0))
+
+    if player_is_outside == False:
+        screen.blit(inside_bg,(1280 + x, 0))
+        screen.blit(inside_bg,(2880 + x, 0))
+        screen.blit(inside_bg,(4480 + x, 0))
+        screen.blit(inside_bg,(6080 + x, 0))
+        screen.blit(inside_bg,(7680 + x, 0))
+
     screen.blit(floor, (x,0))
     
     if look == "left":
         screen.blit(pygame.transform.scale_by(pl_txr[int(pl_txr_trn)], 5), (x_player,580))
     if look == "right":
         screen.blit(pygame.transform.scale_by(pygame.transform.flip(pl_txr[int(pl_txr_trn)], True, False), 5), (x_player,580))
+
+    if player_is_outside == True:
+        screen.blit(museum_txr, (x + 1280, 80))
         
 
-
+    if player_is_outside == False:
+            pygame.draw.rect(screen, (0, 0, 0), (0, 0, x + 1280, 720))
+            
+    
 
 
     pygame.display.flip()
