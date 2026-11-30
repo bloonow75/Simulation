@@ -26,6 +26,8 @@ walk_sfx = [pygame.mixer.Sound("assets/sfx/grass/walk1.wav"), pygame.mixer.Sound
 walkwood_sfx = [pygame.mixer.Sound("assets/sfx/wood/walkwood1.wav"), pygame.mixer.Sound("assets/sfx/wood/walkwood2.wav"), pygame.mixer.Sound("assets/sfx/wood/walkwood3.wav")]
 
 
+inter_sfx = pygame.mixer.Sound("assets/sfx/player/interaction/achieve.mp3")
+
 
 
 
@@ -52,6 +54,18 @@ museum_txr = pygame.transform.scale_by(museum_txr, 5)
 inside_bg = pygame.image.load("assets/land/background.png")
 inside_bg = pygame.transform.scale_by(inside_bg, 5)
 hud = pygame.image.load("assets/player/hud.png").convert_alpha()
+#Faded Dark Screen
+faded_Black = pygame.Surface((1280, 720), pygame.SRCALPHA)
+faded_Black.fill((0,0,0,190))
+
+
+test_text = pygame.image.load("assets/buttons/test_text.png")
+test_text = pygame.transform.scale_by(test_text, 0.13)
+
+scroll_button = pygame.transform.scale_by(pygame.image.load("assets/buttons/scroll_button.png"), 2.5)
+scroll_leader = pygame.transform.scale_by(pygame.image.load("assets/buttons/scroll_leader.png"), 2.5)
+
+
 
 
 walking = False
@@ -64,6 +78,9 @@ pl_txr_trn = 0
 
 frame_txr = pygame.image.load("assets/land/frame.png")
 
+test_png = pygame.image.load("assets/land/pictures/test.png")
+test_png = pygame.transform.scale_by(test_png, 3)
+
 class frame:
     def __init__(self, order, x_times, y):
         self.order = order
@@ -73,6 +90,7 @@ class frame:
     def draw_frame(self):
         self.frame_txr = pygame.transform.scale_by(frame_txr, 3)
         screen.blit(self.frame_txr, (self.x + x + 1280 ,self.y))
+        screen.blit(test_png, (self.x + x + 1280 ,self.y))
 
 frms = []
 
@@ -81,25 +99,35 @@ for i in range(6):
 
 
 
+text_scroll_velocity = 0
+scrolled = 0
+text_scroll = 0
 
-
-
-
+inspect_closed = True
+inspect_time = 0
+inspect_frame = None
+inspect = False
+pl_intsou = False
+current_frame = 0
 music_in = False
 
 run = True
 while run:
     screen.fill((0, 0, 0))
+
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+        
+            
+
     keys = pygame.key.get_pressed()
     
     if walking == False:
         pl_txr_trn = 0
     if not keys[pygame.K_a] or keys[pygame.K_LEFT] or not keys[pygame.K_d] or keys[pygame.K_RIGHT]:
             walking = False   
-    if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
+    if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and inspect == False:
         walking = True
         if pl_txr_trn == 0:
             pl_txr_trn = 1
@@ -110,8 +138,14 @@ while run:
         if x_player > 960:
             if not (keys[pygame.K_a] or keys[pygame.K_LEFT]) and (keys[pygame.K_d] or keys[pygame.K_RIGHT]):
                 x -= 5
-        
-    if keys[pygame.K_a] or keys[pygame.K_LEFT]:
+    inspect_time += 1
+    if keys[pygame.K_e] and inspect == True and inspect_time >= 10:
+        inspect = False
+        inspect_closed = True
+        inspect_time = 0
+        text_scroll = 0
+    
+    if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and inspect == False:
         walking = True
         if pl_txr_trn == 0:
             pl_txr_trn = 1
@@ -177,9 +211,29 @@ while run:
         screen.blit(inside_bg,(7680 + x, 0))
 
         for i in range(len(frms)):
-            frms[i].draw_frame()
+            
+                    
+            if x_player >= frms[i].x + x + 1280 - 110 and x_player <= frms[i].x + x + 1280 + 160 + 50:
+                pygame.draw.rect(screen, (255, 255, 255), (frms[i].x + x + 1275, 295, 202, 250))
+                if current_frame == i and pl_intsou == False:
+                    pl_intsou = True
+                    inter_sfx.play()
+                    
+                elif current_frame != i:
+                    pl_intsou = False
 
-        
+                current_frame = i
+#Player press "E" to interact with the i number of frame.
+                if keys[pygame.K_e] and inspect == False and inspect_closed == True  and inspect_time >= 10:
+                    inspect = True
+                    inspect_frame = i
+                    inspect_time = 0
+                    scrolled = 0
+
+            
+                    
+                
+            frms[i].draw_frame()
 
 
     screen.blit(floor, (x,0))
@@ -200,6 +254,33 @@ while run:
         screen.blit(hud,(0,0))
 
     
+    if inspect == True:
+        text_scroll += text_scroll_velocity
+        if text_scroll_velocity >= 1:
+            text_scroll_velocity -= 1
+        if text_scroll_velocity <= -1:
+            text_scroll_velocity += 1
+        screen.blit(faded_Black, (0,0))
+        screen.blit(test_text, (490,150 + text_scroll))
+        screen.blit(pygame.transform.scale_by(frame_txr, 5), (85,160))
+        #screen.blit(scroll_leader, (1240,200))
+        #screen.blit(scroll_button, (1240,200))
+        if event.type == pygame.MOUSEWHEEL:
+            text_scroll_velocity += event.y * 7
+            if text_scroll_velocity > 20:
+                text_scroll_velocity = 20
+            elif text_scroll_velocity < -20:
+                text_scroll_velocity = -20
+            event.y = 0
+        if 150 + text_scroll > 150:
+            text_scroll = 0
+            text_scroll_velocity = 0
+
+            
+            
+                
+                
+
 
     pygame.display.flip()
     clock.tick(60)
