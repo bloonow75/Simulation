@@ -53,7 +53,30 @@ player_is_outside = True
 
 pl_txr_trn = 0
 
+frame_txr = pygame.image.load("assets/land/frame.png")
 
+class frame:
+    def __init__(self, order, x_times, y):
+        self.order = order
+        self.y = y
+        self.x = self.order * x_times
+        
+    def draw_frame(self):
+        self.frame_txr = pygame.transform.scale_by(frame_txr, 3)
+        screen.blit(self.frame_txr, (self.x + x + 1280 ,self.y))
+
+frms = []
+
+for i in range(6):
+    frms.append(frame(i + 1, 640, 300))
+
+
+
+
+
+
+
+music_in = False
 
 run = True
 while run:
@@ -104,22 +127,40 @@ while run:
     
     if (x * -1 + x_player) >= 1300 and player_is_outside == True:
         player_is_outside = False
+        
+
     elif (x * -1 + x_player) <= 1280 and player_is_outside == False:
         player_is_outside = True
-
-    
         
+        
+
+    if music_in == False and player_is_outside == False:
+        music_in = True
+        pygame.mixer.music.load("assets/music/simulation2.mp3")
+        pygame.mixer.music.set_volume(0.5)
+        pygame.mixer.music.play(-1)
+    elif music_in == True and player_is_outside == True:
+        music_in = False
+        pygame.mixer.music.load("assets/music/simulation1.mp3")
+        pygame.mixer.music.set_volume(0.5)
+        pygame.mixer.music.play(-1)
+    
         
     
     screen.blit(background_outside, (0,0))
 
     if player_is_outside == False:
-        
         screen.blit(inside_bg,(1280 + x, 0))
         screen.blit(inside_bg,(2880 + x, 0))
         screen.blit(inside_bg,(4480 + x, 0))
         screen.blit(inside_bg,(6080 + x, 0))
         screen.blit(inside_bg,(7680 + x, 0))
+
+        for i in range(len(frms)):
+            frms[i].draw_frame()
+
+        
+
 
     screen.blit(floor, (x,0))
     
@@ -138,6 +179,7 @@ while run:
     if player_is_outside == False:
         screen.blit(hud,(0,0))
 
+    
 
     pygame.display.flip()
     clock.tick(60)
