@@ -6,6 +6,7 @@
 
 import pygame
 import os, sys, subprocess
+import random
 venv_py = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".venv", "Scripts", "python.exe")
 if os.path.exists(venv_py) and os.path.abspath(sys.executable) != os.path.abspath(venv_py):
     sys.exit(subprocess.call([venv_py, os.path.abspath(__file__)]))
@@ -19,6 +20,14 @@ pygame.init()
 pygame.mixer.music.load("assets/music/simulation1.mp3")
 pygame.mixer.music.set_volume(0.5)
 pygame.mixer.music.play(-1)
+
+
+walk_sfx = [pygame.mixer.Sound("assets/sfx/grass/walk1.wav"), pygame.mixer.Sound("assets/sfx/grass/walk2.wav"), pygame.mixer.Sound("assets/sfx/grass/walk3.wav")]
+walkwood_sfx = [pygame.mixer.Sound("assets/sfx/wood/walkwood1.wav"), pygame.mixer.Sound("assets/sfx/wood/walkwood2.wav"), pygame.mixer.Sound("assets/sfx/wood/walkwood3.wav")]
+
+
+
+
 
 
 screen = pygame.display.set_mode((1280, 720))
@@ -101,6 +110,7 @@ while run:
         if x_player > 960:
             if not (keys[pygame.K_a] or keys[pygame.K_LEFT]) and (keys[pygame.K_d] or keys[pygame.K_RIGHT]):
                 x -= 5
+        
     if keys[pygame.K_a] or keys[pygame.K_LEFT]:
         walking = True
         if pl_txr_trn == 0:
@@ -122,6 +132,16 @@ while run:
         x = 0
 
     if walking == True:
+        if round(pl_txr_trn, 1) == int(pl_txr_trn) * 1.5:
+            if player_is_outside == True:
+                walk_sfx_ = random.choice(walk_sfx)
+                walk_sfx_.set_volume(random.random())
+                walk_sfx_.play()
+            if player_is_outside == False:
+                walkwood_sfx_ = random.choice(walkwood_sfx)
+                walkwood_sfx_.set_volume(random.uniform(0.5, 1.0))
+                walkwood_sfx_.play()
+        
         if int(pl_txr_trn) > 3:
             pl_txr_trn = 0.1
     
