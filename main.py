@@ -15,6 +15,13 @@ if os.path.exists(venv_py) and os.path.abspath(sys.executable) != os.path.abspat
 
 pygame.init()
 
+macedonian_text_frame = [pygame.image.load("assets/frames/frame0/macedonian.png"), pygame.image.load("assets/frames/frame1/macedonian.png"), pygame.image.load("assets/frames/frame2/macedonian.png"),
+pygame.image.load("assets/frames/frame3/macedonian.png"), pygame.image.load("assets/frames/frame4/macedonian.png")                                                                                                                                                              ]
+english_text_frame = [pygame.image.load("assets/frames/frame0/english.png"), pygame.image.load("assets/frames/frame1/english.png"), pygame.image.load("assets/frames/frame2/english.png"),
+pygame.image.load("assets/frames/frame3/english.png") , pygame.image.load("assets/frames/frame4/english.png")                      ]
+picture_frame = [pygame.image.load("assets/frames/frame0/frame.png"), pygame.image.load("assets/frames/frame1/frame.png"), pygame.image.load("assets/frames/frame2/frame.png"),
+pygame.image.load("assets/frames/frame3/frame.png"), pygame.image.load("assets/frames/frame4/frame.png")                  ]
+
 
 
 pygame.mixer.music.load("assets/music/simulation1.mp3")
@@ -27,8 +34,8 @@ walkwood_sfx = [pygame.mixer.Sound("assets/sfx/wood/walkwood1.wav"), pygame.mixe
 
 
 inter_sfx = pygame.mixer.Sound("assets/sfx/player/interaction/achieve.mp3")
-
-
+open_sfx = pygame.mixer.Sound("assets/sfx/player/interaction/interact.wav")
+close_sfx = pygame.mixer.Sound("assets/sfx/player/interaction/close.mp3")
 
 
 
@@ -59,8 +66,8 @@ faded_Black = pygame.Surface((1280, 720), pygame.SRCALPHA)
 faded_Black.fill((0,0,0,190))
 
 
-test_text = pygame.image.load("assets/buttons/test_text.png")
-test_text = pygame.transform.scale_by(test_text, 0.13)
+test_text = pygame.image.load("assets/frames/frame0/macedonian.png")
+test_text = pygame.transform.scale_by(test_text, 0.4)
 
 scroll_button = pygame.transform.scale_by(pygame.image.load("assets/buttons/scroll_button.png"), 2.5)
 scroll_leader = pygame.transform.scale_by(pygame.image.load("assets/buttons/scroll_leader.png"), 2.5)
@@ -81,6 +88,11 @@ frame_txr = pygame.image.load("assets/land/frame.png")
 test_png = pygame.image.load("assets/land/pictures/test.png")
 test_png = pygame.transform.scale_by(test_png, 3)
 
+press_e = pygame.image.load("assets/buttons/press_e.png")
+press_e = pygame.transform.scale_by(press_e, 0.7)
+
+
+
 class frame:
     def __init__(self, order, x_times, y):
         self.order = order
@@ -90,7 +102,8 @@ class frame:
     def draw_frame(self):
         self.frame_txr = pygame.transform.scale_by(frame_txr, 3)
         screen.blit(self.frame_txr, (self.x + x + 1280 ,self.y))
-        screen.blit(test_png, (self.x + x + 1280 ,self.y))
+        if len(picture_frame) - 1 >= self.order - 1:
+            screen.blit(pygame.transform.scale(picture_frame[self.order - 1], (162,210)), (self.x + x + 1280 + 15 ,self.y + 15))
 
 frms = []
 
@@ -98,7 +111,7 @@ for i in range(6):
     frms.append(frame(i + 1, 640, 300))
 
 
-
+lang = "mkd"
 text_scroll_velocity = 0
 scrolled = 0
 text_scroll = 0
@@ -140,6 +153,7 @@ while run:
                 x -= 5
     inspect_time += 1
     if keys[pygame.K_e] and inspect == True and inspect_time >= 10:
+        close_sfx.play()
         inspect = False
         inspect_closed = True
         inspect_time = 0
@@ -160,6 +174,9 @@ while run:
     if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and (keys[pygame.K_d] or keys[pygame.K_RIGHT]):
         walking = 0
         pl_txr_trn = 0
+        if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and inspect == False:
+            if x_player < 320:
+                x -= 5
         
 
     if x >= 0:
@@ -215,6 +232,7 @@ while run:
                     
             if x_player >= frms[i].x + x + 1280 - 110 and x_player <= frms[i].x + x + 1280 + 160 + 50:
                 pygame.draw.rect(screen, (255, 255, 255), (frms[i].x + x + 1275, 295, 202, 250))
+                
                 if current_frame == i and pl_intsou == False:
                     pl_intsou = True
                     inter_sfx.play()
@@ -225,6 +243,7 @@ while run:
                 current_frame = i
 #Player press "E" to interact with the i number of frame.
                 if keys[pygame.K_e] and inspect == False and inspect_closed == True  and inspect_time >= 10:
+                    open_sfx.play()
                     inspect = True
                     inspect_frame = i
                     inspect_time = 0
@@ -253,6 +272,8 @@ while run:
     if player_is_outside == False:
         screen.blit(hud,(0,0))
 
+    if x_player >= frms[current_frame].x + x + 1280 - 110 and x_player <= frms[current_frame].x + x + 1280 + 160 + 50:
+        screen.blit(press_e,(880,670))
     
     if inspect == True:
         text_scroll += text_scroll_velocity
@@ -261,8 +282,17 @@ while run:
         if text_scroll_velocity <= -1:
             text_scroll_velocity += 1
         screen.blit(faded_Black, (0,0))
-        screen.blit(test_text, (490,150 + text_scroll))
         screen.blit(pygame.transform.scale_by(frame_txr, 5), (85,160))
+        if current_frame + 1 <= len(picture_frame):
+            macedonian_text_frame[current_frame] = pygame.transform.scale_by(macedonian_text_frame[current_frame], 790 / macedonian_text_frame[current_frame].get_width())
+            english_text_frame[current_frame] = pygame.transform.scale_by(english_text_frame[current_frame], 790 / english_text_frame[current_frame].get_width())
+            if lang == "mkd":
+                screen.blit(macedonian_text_frame[current_frame], (490,150 + text_scroll))
+            else:
+                screen.blit(english_text_frame[current_frame], (490,150 + text_scroll))
+            
+            screen.blit(pygame.transform.scale(picture_frame[current_frame], (270, 350)), (25 + 85, 25 + 160))
+        
         #screen.blit(scroll_leader, (1240,200))
         #screen.blit(scroll_button, (1240,200))
         if event.type == pygame.MOUSEWHEEL:
