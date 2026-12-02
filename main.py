@@ -1,7 +1,7 @@
-#TO DO: Saturday - Code basic game loop , add NPCs (code npcs), add Land, add moveable camera for land (x-offset)
-
-#Bugs!! - Player is stuck in move stance when not moving
-
+#
+#
+#
+#
 
 
 import pygame
@@ -36,8 +36,8 @@ walkwood_sfx = [pygame.mixer.Sound("assets/sfx/wood/walkwood1.wav"), pygame.mixe
 inter_sfx = pygame.mixer.Sound("assets/sfx/player/interaction/achieve.mp3")
 open_sfx = pygame.mixer.Sound("assets/sfx/player/interaction/interact.wav")
 close_sfx = pygame.mixer.Sound("assets/sfx/player/interaction/close.mp3")
-
-
+click_sfx = pygame.mixer.Sound("assets/sfx/player/interaction/click.wav")
+click_sfx.set_volume(0.5)
 
 screen = pygame.display.set_mode((1280, 720))
 pygame.display.set_caption("simulation")
@@ -65,6 +65,16 @@ hud = pygame.image.load("assets/player/hud.png").convert_alpha()
 faded_Black = pygame.Surface((1280, 720), pygame.SRCALPHA)
 faded_Black.fill((0,0,0,190))
 
+faded_black_button = pygame.Surface((256, 64), pygame.SRCALPHA)
+faded_black_button.fill((0,0,0,125))
+
+
+menu_play = pygame.image.load("assets/buttons/menu/button_play.png")
+menu_settings = pygame.image.load("assets/buttons/menu/button_settings.png")
+menu_quit = pygame.image.load("assets/buttons/menu/button_quit.png")
+settings_lang = pygame.image.load("assets/buttons/menu/button_language.png")
+settings_lang_mkd = pygame.image.load("assets/buttons/menu/mkd_lang.png")
+settings_lang_eng = pygame.image.load("assets/buttons/menu/eng_lang.png")
 
 test_text = pygame.image.load("assets/frames/frame0/macedonian.png")
 test_text = pygame.transform.scale_by(test_text, 0.4)
@@ -111,6 +121,13 @@ for i in range(6):
     frms.append(frame(i + 1, 640, 300))
 
 
+
+mouse_click_delay = 0
+lang_select_set = False
+settings_menu = False
+main_menu = False
+esc_but_time = 0
+
 lang = "mkd"
 text_scroll_velocity = 0
 scrolled = 0
@@ -140,7 +157,7 @@ while run:
         pl_txr_trn = 0
     if not keys[pygame.K_a] or keys[pygame.K_LEFT] or not keys[pygame.K_d] or keys[pygame.K_RIGHT]:
             walking = False   
-    if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and inspect == False:
+    if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and inspect == False and main_menu == False:
         walking = True
         if pl_txr_trn == 0:
             pl_txr_trn = 1
@@ -152,14 +169,14 @@ while run:
             if not (keys[pygame.K_a] or keys[pygame.K_LEFT]) and (keys[pygame.K_d] or keys[pygame.K_RIGHT]):
                 x -= 5
     inspect_time += 1
-    if keys[pygame.K_e] and inspect == True and inspect_time >= 10:
+    if keys[pygame.K_e] and inspect == True and inspect_time >= 10  and main_menu == False:
         close_sfx.play()
         inspect = False
         inspect_closed = True
         inspect_time = 0
         text_scroll = 0
     
-    if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and inspect == False:
+    if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and inspect == False  and main_menu == False:
         walking = True
         if pl_txr_trn == 0:
             pl_txr_trn = 1
@@ -174,7 +191,7 @@ while run:
     if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and (keys[pygame.K_d] or keys[pygame.K_RIGHT]):
         walking = 0
         pl_txr_trn = 0
-        if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and inspect == False:
+        if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and inspect == False  and main_menu == False:
             if x_player < 320:
                 x -= 5
         
@@ -202,8 +219,23 @@ while run:
 
     elif (x * -1 + x_player) <= 1280 and player_is_outside == False:
         player_is_outside = True
-        
-        
+    
+    
+    esc_but_time += 1
+
+
+    if keys[pygame.K_ESCAPE] and esc_but_time >= 20:
+        esc_but_time = 0
+        open_sfx.play()
+        if main_menu == False:
+            main_menu = True
+            
+        elif main_menu == True:
+            main_menu = False
+            
+
+
+
 
     if music_in == False and player_is_outside == False:
         music_in = True
@@ -242,7 +274,7 @@ while run:
 
                 current_frame = i
 #Player press "E" to interact with the i number of frame.
-                if keys[pygame.K_e] and inspect == False and inspect_closed == True  and inspect_time >= 10:
+                if keys[pygame.K_e] and inspect == False and inspect_closed == True  and inspect_time >= 10   and main_menu == False:
                     open_sfx.play()
                     inspect = True
                     inspect_frame = i
@@ -295,7 +327,7 @@ while run:
         
         #screen.blit(scroll_leader, (1240,200))
         #screen.blit(scroll_button, (1240,200))
-        if event.type == pygame.MOUSEWHEEL:
+        if event.type == pygame.MOUSEWHEEL and main_menu == False:
             text_scroll_velocity += event.y * 7
             if text_scroll_velocity > 20:
                 text_scroll_velocity = 20
@@ -306,8 +338,73 @@ while run:
             text_scroll = 0
             text_scroll_velocity = 0
 
-            
-            
+    mouse_x, mouse_y = pygame.mouse.get_pos()
+    mouse_buttons = pygame.mouse.get_pressed() 
+    mouse_click_delay += 1
+    if main_menu == True and settings_menu == False:
+        screen.blit(faded_Black, (0,0))
+        screen.blit(menu_play, (512,264))
+        screen.blit(menu_settings, (512,338))
+        screen.blit(menu_quit, (512,412))
+        
+        if mouse_x >= 512 and mouse_x <= 768:
+            if mouse_y >= 264 and mouse_y <= 328:
+                screen.blit(faded_black_button, (512,264))
+                if mouse_buttons[0]:
+                    main_menu = False
+                    click_sfx.play()
+            if mouse_y >= 338 and mouse_y <= 402:
+                screen.blit(faded_black_button, (512,338))
+                if mouse_buttons[0]:
+                    settings_menu = True
+                    click_sfx.play()
+            if mouse_y >= 412 and mouse_y <= 476:
+                screen.blit(faded_black_button, (512,412))
+                if mouse_buttons[0]:
+                    run = False
+                    click_sfx.play()
+    
+        pygame.mixer.music.set_volume(0.2)
+    
+    elif main_menu == True and settings_menu == True:
+        screen.blit(faded_Black, (0,0))
+        screen.blit(settings_lang, (512,264))
+        
+        if mouse_x >= 512 and mouse_x <= 768:
+            if mouse_y >= 264 and mouse_y <= 328:
+                screen.blit(faded_black_button, (512,264))
+                if mouse_buttons[0] and lang_select_set == False and mouse_click_delay >= 20:
+                    lang_select_set = True
+                    mouse_click_delay = 0
+                    click_sfx.play()
+                elif mouse_buttons[0] and lang_select_set == True and mouse_click_delay >= 20:
+                    lang_select_set = False
+                    mouse_click_delay = 0
+                    click_sfx.play()
+        else:
+            lang_select_set = False
+
+        if lang_select_set == True:
+            screen.blit(settings_lang_eng, (512,328))
+            screen.blit(settings_lang_mkd, (512,392))
+            if mouse_x >= 512 and mouse_x <= 768:
+                if mouse_y >= 328 and mouse_y <= 392:
+                    screen.blit(faded_black_button, (512,328))
+                    if mouse_buttons[0]  and mouse_click_delay >= 20:
+                        lang = "eng"
+                        click_sfx.play()
+                        mouse_click_delay = 0
+                if mouse_y >= 392 and mouse_y <= 456:
+                    screen.blit(faded_black_button, (512,392))
+                    if mouse_buttons[0]  and mouse_click_delay >= 20:
+                        lang = "mkd"
+                        click_sfx.play()
+                        mouse_click_delay = 0
+
+
+    elif main_menu == False:
+        settings_menu = False
+        pygame.mixer.music.set_volume(0.5)
                 
                 
 
