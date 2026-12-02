@@ -16,11 +16,11 @@ if os.path.exists(venv_py) and os.path.abspath(sys.executable) != os.path.abspat
 pygame.init()
 
 macedonian_text_frame = [pygame.image.load("assets/frames/frame0/macedonian.png"), pygame.image.load("assets/frames/frame1/macedonian.png"), pygame.image.load("assets/frames/frame2/macedonian.png"),
-pygame.image.load("assets/frames/frame3/macedonian.png"), pygame.image.load("assets/frames/frame4/macedonian.png")                                                                                                                                                              ]
+pygame.image.load("assets/frames/frame3/macedonian.png"), pygame.image.load("assets/frames/frame4/macedonian.png"),  pygame.image.load("assets/frames/frame5/macedonian.png") , pygame.image.load("assets/frames/frame6/macedonian.png")                                                                                                                                                            ]
 english_text_frame = [pygame.image.load("assets/frames/frame0/english.png"), pygame.image.load("assets/frames/frame1/english.png"), pygame.image.load("assets/frames/frame2/english.png"),
-pygame.image.load("assets/frames/frame3/english.png") , pygame.image.load("assets/frames/frame4/english.png")                      ]
+pygame.image.load("assets/frames/frame3/english.png") , pygame.image.load("assets/frames/frame4/english.png")  , pygame.image.load("assets/frames/frame5/english.png")  , pygame.image.load("assets/frames/frame6/english.png")                  ]
 picture_frame = [pygame.image.load("assets/frames/frame0/frame.png"), pygame.image.load("assets/frames/frame1/frame.png"), pygame.image.load("assets/frames/frame2/frame.png"),
-pygame.image.load("assets/frames/frame3/frame.png"), pygame.image.load("assets/frames/frame4/frame.png")                  ]
+pygame.image.load("assets/frames/frame3/frame.png"), pygame.image.load("assets/frames/frame4/frame.png") , pygame.image.load("assets/frames/frame5/frame.png")  , pygame.image.load("assets/frames/frame6/frame.png")               ]
 
 
 
@@ -117,7 +117,7 @@ class frame:
 
 frms = []
 
-for i in range(6):
+for i in range(10):
     frms.append(frame(i + 1, 640, 300))
 
 
@@ -166,6 +166,9 @@ while run:
         if x_player <= 960:
             x_player += 5
         if x_player > 960:
+            if x_player + 80 >= 8320 + x:
+                x_player -= 5
+                x += 5
             if not (keys[pygame.K_a] or keys[pygame.K_LEFT]) and (keys[pygame.K_d] or keys[pygame.K_RIGHT]):
                 x -= 5
     inspect_time += 1
@@ -229,10 +232,10 @@ while run:
         open_sfx.play()
         if main_menu == False:
             main_menu = True
-            
+            lang_select_set = False
         elif main_menu == True:
             main_menu = False
-            
+            lang_select_set = False
 
 
 
@@ -300,7 +303,7 @@ while run:
 
     if player_is_outside == False:
             pygame.draw.rect(screen, (0, 0, 0), (0, 0, x + 1280, 720))
-            
+            pygame.draw.rect(screen, (0, 0, 0), (8320 + x, 0, 1280, 720))
     if player_is_outside == False:
         screen.blit(hud,(0,0))
 
