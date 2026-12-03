@@ -103,7 +103,24 @@ test_png = pygame.transform.scale_by(test_png, 3)
 press_e = pygame.image.load("assets/buttons/press_e.png")
 press_e = pygame.transform.scale_by(press_e, 0.7)
 
+wood_particle = pygame.image.load("assets/player/particles/wood_particle.png")
+grass_particle = pygame.image.load("assets/player/particles/grass_particle.png")
 
+
+class particle:
+    def __init__(self,x,y,type, velocity):
+        self.x = x
+        self.y = y
+        self.type = type
+        self.velocity = velocity
+        
+    def draw(self):
+        if self.type == "wood":
+            screen.blit(pygame.transform.scale_by(wood_particle, 4), (self.x, self.y))
+        elif self.type == "grass":
+            screen.blit(pygame.transform.scale_by(grass_particle, 4), (self.x, self.y))
+
+particles = []
 
 class frame:
     def __init__(self, order, x_times, y):
@@ -133,6 +150,10 @@ class leaf:
         self.x = x
         self.y = y
 
+particles_to_remove = []
+
+
+
 leafs = []
 leafs_to_remove = []
 
@@ -155,6 +176,8 @@ pl_intsou = False
 current_frame = 0
 music_in = False
 
+walking_out = False
+
 run = True
 while run:
     screen.fill((0, 0, 0))
@@ -166,7 +189,7 @@ while run:
             
 
     keys = pygame.key.get_pressed()
-    
+    walking_out = False
     if walking == False:
         pl_txr_trn = 0
     if not keys[pygame.K_a] or keys[pygame.K_LEFT] or not keys[pygame.K_d] or keys[pygame.K_RIGHT]:
@@ -180,6 +203,7 @@ while run:
         if x_player <= 960:
             x_player += 5
         if x_player > 960:
+            walking_out = True
             if x_player + 80 >= 8320 + x:
                 x_player -= 5
                 x += 5
@@ -202,6 +226,7 @@ while run:
         if x_player >= 320:
             x_player -= 5
         if x_player < 320:
+            walking_out = True
             x += 5
             if x >= 0 and x_player >= 0:
                 x_player -= 5
@@ -222,10 +247,12 @@ while run:
                 walk_sfx_ = random.choice(walk_sfx)
                 walk_sfx_.set_volume(random.random())
                 walk_sfx_.play()
+                particles.append(particle(x_player, 640, "grass", -10))
             if player_is_outside == False:
                 walkwood_sfx_ = random.choice(walkwood_sfx)
                 walkwood_sfx_.set_volume(random.uniform(0.5, 1.0))
                 walkwood_sfx_.play()
+                particles.append(particle(x_player, 640, "wood", -5))
         
         if int(pl_txr_trn) > 3:
             pl_txr_trn = 0.1
@@ -329,7 +356,25 @@ while run:
     if player_is_outside == True:
         screen.blit(museum_txr, (x + 1280, 80))
         
-        
+    for i in range(len(particles)):
+        particles[i].draw()
+        particles[i].y += particles[i].velocity
+        particles[i].velocity += 1
+        if look == "left":
+            particles[i].x += 1
+            if walking_out == True:
+                particles[i].x += 5
+        else: 
+            particles[i].x -= 1
+            if walking_out == True:
+                particles[i].x -= 5
+    
+    
+        if particles[i].y >= 690:
+            particles_to_remove.append(i)
+    for i in range(len(particles_to_remove)):
+        particles.pop(particles_to_remove[i])
+    particles_to_remove = []    
 
     if player_is_outside == False:
             pygame.draw.rect(screen, (0, 0, 0), (0, 0, x + 1280, 720))
@@ -339,6 +384,9 @@ while run:
 
     if x_player >= frms[current_frame].x + x + 1280 - 110 and x_player <= frms[current_frame].x + x + 1280 + 160 + 50:
         screen.blit(press_e,(880,670))
+
+    
+
     
     if inspect == True:
         text_scroll += text_scroll_velocity
