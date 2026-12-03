@@ -32,6 +32,8 @@ pygame.mixer.music.play(-1)
 walk_sfx = [pygame.mixer.Sound("assets/sfx/grass/walk1.wav"), pygame.mixer.Sound("assets/sfx/grass/walk2.wav"), pygame.mixer.Sound("assets/sfx/grass/walk3.wav")]
 walkwood_sfx = [pygame.mixer.Sound("assets/sfx/wood/walkwood1.wav"), pygame.mixer.Sound("assets/sfx/wood/walkwood2.wav"), pygame.mixer.Sound("assets/sfx/wood/walkwood3.wav")]
 
+tree_png = pygame.image.load("assets/land/tree.png")
+tree_png = pygame.transform.scale_by(tree_png, 13)
 
 inter_sfx = pygame.mixer.Sound("assets/sfx/player/interaction/achieve.mp3")
 open_sfx = pygame.mixer.Sound("assets/sfx/player/interaction/interact.wav")
@@ -121,6 +123,18 @@ for i in range(10):
     frms.append(frame(i + 1, 640, 300))
 
 
+
+leaf_png = pygame.image.load("assets/particles/leaf.png")
+leaf_png = pygame.transform.scale_by(leaf_png, 2)
+x_leaf = 0
+
+class leaf:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+leafs = []
+leafs_to_remove = []
 
 mouse_click_delay = 0
 lang_select_set = False
@@ -288,8 +302,23 @@ while run:
                     
                 
             frms[i].draw_frame()
-
-
+    if player_is_outside == True:
+        screen.blit(tree_png, (x + 50,-150))
+        
+        if random.randint(1, 200) <= 2:
+            
+            leafs.append(leaf(random.randint(1, 670), random.randint(100, 250)))
+            
+        if len(leafs) >= 0:
+            for i in range(len(leafs)):
+                leafs[i].y += random.randint(1,5)
+                leafs[i].x += random.randint(1,2)
+                screen.blit(leaf_png, (leafs[i].x + x, leafs[i].y))
+                if leafs[i].y >= 700:
+                    leafs_to_remove.append(i)
+            for i in range(len(leafs_to_remove)):
+                leafs.pop(leafs_to_remove[i])
+            leafs_to_remove = []
     screen.blit(floor, (x,0))
     
     if look == "left":
@@ -299,6 +328,7 @@ while run:
 
     if player_is_outside == True:
         screen.blit(museum_txr, (x + 1280, 80))
+        
         
 
     if player_is_outside == False:
