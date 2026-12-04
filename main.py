@@ -271,9 +271,9 @@ npcs = []
 
 for i in range(random.randint(10,30)):
     if random.randint(0,1) == 0:
-        npcs.append(npc(random.randint(1280, 8300), 600, "female", random.randint(2,6)))
+        npcs.append(npc(random.randint(1280, 8300), 600, "female", random.randint(3,6)))
     else:
-        npcs.append(npc(random.randint(1280, 8300), 600, "male",random.randint(1,5)))
+        npcs.append(npc(random.randint(1280, 8300), 600, "male",random.randint(3,6)))
 
 
 
