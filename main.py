@@ -108,11 +108,12 @@ grass_particle = pygame.image.load("assets/player/particles/grass_particle.png")
 
 
 class particle:
-    def __init__(self,x,y,type, velocity):
+    def __init__(self,x,y,type, velocity, bounces):
         self.x = x
         self.y = y
         self.type = type
         self.velocity = velocity
+        self.bounces = bounces
         
     def draw(self):
         if self.type == "wood":
@@ -146,9 +147,11 @@ leaf_png = pygame.transform.scale_by(leaf_png, 2)
 x_leaf = 0
 
 class leaf:
-    def __init__(self, x, y):
+    def __init__(self, x, y, rotation, turn):
         self.x = x
         self.y = y
+        self.rotation = rotation
+        self.turn = turn
 
 particles_to_remove = []
 
@@ -247,12 +250,12 @@ while run:
                 walk_sfx_ = random.choice(walk_sfx)
                 walk_sfx_.set_volume(random.random())
                 walk_sfx_.play()
-                particles.append(particle(x_player, 640, "grass", -10))
+                particles.append(particle(x_player, 640, "grass", -10, 0))
             if player_is_outside == False:
                 walkwood_sfx_ = random.choice(walkwood_sfx)
                 walkwood_sfx_.set_volume(random.uniform(0.5, 1.0))
                 walkwood_sfx_.play()
-                particles.append(particle(x_player, 640, "wood", -5))
+                particles.append(particle(x_player, 640, "wood", -5, 0))
         
         if int(pl_txr_trn) > 3:
             pl_txr_trn = 0.1
@@ -334,13 +337,26 @@ while run:
         
         if random.randint(1, 200) <= 2:
             
-            leafs.append(leaf(random.randint(1, 670), random.randint(100, 250)))
+            leafs.append(leaf(random.randint(1, 670), random.randint(100, 250), 0, "left"))
             
         if len(leafs) >= 0:
             for i in range(len(leafs)):
                 leafs[i].y += random.randint(1,5)
                 leafs[i].x += random.randint(1,2)
-                screen.blit(leaf_png, (leafs[i].x + x, leafs[i].y))
+                if leafs[i].rotation <= 90 and leafs[i].turn == "left":
+                    leafs[i].rotation += 1
+
+                if leafs[i].rotation >= 90:
+                    leafs[i].turn = "right"
+
+                if leafs[i].turn == "right":
+                    leafs[i].rotation -= 1
+
+                if leafs[i].rotation <= 0:
+                    leafs[i].turn = "left"
+
+
+                screen.blit(pygame.transform.rotate(leaf_png, leafs[i].rotation), (leafs[i].x + x, leafs[i].y))
                 if leafs[i].y >= 700:
                     leafs_to_remove.append(i)
             for i in range(len(leafs_to_remove)):
@@ -355,6 +371,9 @@ while run:
 
     if player_is_outside == True:
         screen.blit(museum_txr, (x + 1280, 80))
+    if player_is_outside == False:
+        leafs.clear()
+        leafs_to_remove.clear()
         
     for i in range(len(particles)):
         particles[i].draw()
@@ -368,10 +387,12 @@ while run:
             particles[i].x -= 1
             if walking_out == True:
                 particles[i].x -= 5
-    
-    
-        if particles[i].y >= 690:
-            particles_to_remove.append(i)
+
+        if particles[i].y >= 650:
+            particles[i].velocity = (particles[i].velocity * -1) / 2
+            particles[i].bounces += 1
+        if particles[i].bounces >= 3:
+           particles_to_remove.append(i)
     for i in range(len(particles_to_remove)):
         particles.pop(particles_to_remove[i])
     particles_to_remove = []    
