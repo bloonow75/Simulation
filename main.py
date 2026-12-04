@@ -141,11 +141,42 @@ for i in range(10):
     frms.append(frame(i + 1, 640, 300))
 
 
+controls_png = pygame.image.load("assets/buttons/controls.png")
+Music_png = [pygame.image.load("assets/buttons/Music_on.png"), pygame.image.load("assets/buttons/Music_off.png")]
+SFX_png = [pygame.image.load("assets/buttons/SFX_on.png"), pygame.image.load("assets/buttons/SFX_off.png")]
+
+music = True
+SFX_music = True
+
 
 leaf_png = pygame.image.load("assets/particles/leaf.png")
 leaf_png = pygame.transform.scale_by(leaf_png, 2)
 x_leaf = 0
 
+cloud_pngs = [pygame.image.load("assets/land/clouds/cloud1.png"), pygame.image.load("assets/land/clouds/cloud2.png"), 
+              pygame.image.load("assets/land/clouds/cloud3.png"), pygame.image.load("assets/land/clouds/cloud4.png")
+              ,pygame.image.load("assets/land/clouds/cloud5.png")]
+
+class clouds:
+    def __init__(self):
+        self.texture = cloud_pngs[random.randint(0,4)]
+        self.x = 2560
+        self.y = random.randint(-50, 400)
+        self.speed = random.uniform(1.0,3.0)
+        self.size_by = random.randint(3,7)
+    def draw(self):
+        screen.blit(pygame.transform.scale_by(self.texture, self.size_by), (self.x + x, self.y))
+        self.x -= self.speed
+        if self.x < -1000:
+            self.x = 2560
+            self.texture = cloud_pngs[random.randint(0,4)]
+            self.size_by = random.randint(3,7)
+            self.speed = random.uniform(1.0,3.0)
+
+cloud = []
+for i in range(5):
+    cloud.append(clouds())
+    cloud[i].x = random.randint(0, 2560)
 
 male_npc = [pygame.image.load("assets/npc/male_walking_left/male_left_walk0.png"), 
             pygame.image.load("assets/npc/male_walking_left/male_left_walk1.png"),
@@ -160,6 +191,10 @@ greetings = [pygame.image.load("assets/npc/greet_fingers.png"), pygame.image.loa
 female_english_greet = [pygame.mixer.Sound("assets/npc/female_greeting/english/cool.wav"), pygame.mixer.Sound("assets/npc/female_greeting/english/hello.wav"),
                         pygame.mixer.Sound("assets/npc/female_greeting/english/hows it doin.wav"), pygame.mixer.Sound("assets/npc/female_greeting/english/sup.wav")
                         , pygame.mixer.Sound("assets/npc/female_greeting/english/welcome back.wav")]
+
+male_english_greet = [pygame.mixer.Sound("assets/npc/male_greeting/english/Cool.wav"), pygame.mixer.Sound("assets/npc/male_greeting/english/Hello.wav"),
+                        pygame.mixer.Sound("assets/npc/male_greeting/english/Hows it doin.wav"), pygame.mixer.Sound("assets/npc/male_greeting/english/Sup.wav")
+                        , pygame.mixer.Sound("assets/npc/male_greeting/english/Welcome back.wav")]
 
 
 
@@ -194,11 +229,9 @@ class npc:
             self.gender = "male"
 
     def choose_side(self):
-        if abs(self.x - self.goto_x) <= 20:
-            if self.x > self.goto_x:
-                self.x -= 5
-            elif self.x < self.goto_x:
-                self.x += 5
+        if abs(self.x - self.goto_x) <= 5:
+            self.x = self.goto_x
+            
             
             return "still"
         elif self.goto_x > self.x:
@@ -220,16 +253,22 @@ class npc:
 
     def walk(self):
         self.calculate_coords()
-        if abs(x_player - (self.x + x)) <= 50 and random.randint(1, 200) == 50 and self.greeted == False:
+        if abs(x_player - (self.x + x)) <= 50 and random.randint(1, 200) == 75 and self.greeted == False:
             self.greeted = True
             self.greet_texture = greetings[random.randint(0, 3)]
             self.greet_texture_time = 0
-            if self.gender == "female":
+            self.goto_x = self.x
+            if self.gender == "female" and SFX_music == True:
                 if lang == "eng":
                     female_english_greet[random.randint(0,4)].play()
+
+            if self.gender == "male" and SFX_music == True:
+                if lang == "eng":
+                    male_english_greet[random.randint(0,4)].play()
+                
                     
 
-        if self.greet_texture_time < 300 and self.greeted == True:
+        if self.greet_texture_time <= 300 and self.greeted == True:
             screen.blit(pygame.transform.scale_by(self.greet_texture, 4), (self.x + x + 20, self.y - 80))
             self.greet_texture_time += 1
         if self.greet_texture_time > 300:
@@ -269,11 +308,11 @@ class npc:
 
 npcs = []
 
-for i in range(random.randint(10,30)):
+for i in range(random.randint(10,20)):
     if random.randint(0,1) == 0:
-        npcs.append(npc(random.randint(1280, 8300), 600, "female", random.randint(3,6)))
+        npcs.append(npc(random.randint(1280, 8300), 600, "female", random.randint(1,6)))
     else:
-        npcs.append(npc(random.randint(1280, 8300), 600, "male",random.randint(3,6)))
+        npcs.append(npc(random.randint(1280, 8300), 600, "male",random.randint(1,6)))
 
 
 
@@ -297,7 +336,7 @@ settings_menu = False
 main_menu = False
 esc_but_time = 0
 
-lang = "mkd"
+lang = "eng"
 text_scroll_velocity = 0
 scrolled = 0
 text_scroll = 0
@@ -345,7 +384,8 @@ while run:
                 x -= 5
     inspect_time += 1
     if keys[pygame.K_e] and inspect == True and inspect_time >= 10  and main_menu == False:
-        close_sfx.play()
+        if SFX_music == True:
+            close_sfx.play()
         inspect = False
         inspect_closed = True
         inspect_time = 0
@@ -380,12 +420,12 @@ while run:
             if player_is_outside == True:
                 walk_sfx_ = random.choice(walk_sfx)
                 walk_sfx_.set_volume(random.random())
-                walk_sfx_.play()
+                if SFX_music == True: walk_sfx_.play()
                 particles.append(particle(x_player, 640, "grass", -10, 0))
             if player_is_outside == False:
                 walkwood_sfx_ = random.choice(walkwood_sfx)
                 walkwood_sfx_.set_volume(random.uniform(0.5, 1.0))
-                walkwood_sfx_.play()
+                if SFX_music == True: walkwood_sfx_.play()
                 particles.append(particle(x_player, 640, "wood", -5, 0))
         
         if int(pl_txr_trn) > 3:
@@ -404,7 +444,7 @@ while run:
 
     if keys[pygame.K_ESCAPE] and esc_but_time >= 20:
         esc_but_time = 0
-        open_sfx.play()
+        if SFX_music == True: open_sfx.play()
         if main_menu == False:
             main_menu = True
             lang_select_set = False
@@ -420,11 +460,19 @@ while run:
         pygame.mixer.music.load("assets/music/simulation2.mp3")
         pygame.mixer.music.set_volume(0.5)
         pygame.mixer.music.play(-1)
+        if music == True:      
+            pygame.mixer.music.play(-1)
+        elif music == False: 
+            pygame.mixer.music.stop()
     elif music_in == True and player_is_outside == True:
         music_in = False
         pygame.mixer.music.load("assets/music/simulation1.mp3")
         pygame.mixer.music.set_volume(0.5)
         pygame.mixer.music.play(-1)
+        if music == True:      
+            pygame.mixer.music.play(-1)
+        elif music == False: 
+            pygame.mixer.music.stop()
     
         
     
@@ -445,7 +493,7 @@ while run:
                 
                 if current_frame == i and pl_intsou == False:
                     pl_intsou = True
-                    inter_sfx.play()
+                    if SFX_music == True: inter_sfx.play()
                     
                 elif current_frame != i:
                     pl_intsou = False
@@ -453,7 +501,7 @@ while run:
                 current_frame = i
 #Player press "E" to interact with the i number of frame.
                 if keys[pygame.K_e] and inspect == False and inspect_closed == True  and inspect_time >= 10   and main_menu == False:
-                    open_sfx.play()
+                    if SFX_music == True: open_sfx.play()
                     inspect = True
                     inspect_frame = i
                     inspect_time = 0
@@ -464,6 +512,8 @@ while run:
                 
             frms[i].draw_frame()
     if player_is_outside == True:
+        for i in range(len(cloud)):
+            cloud[i].draw()
         screen.blit(tree_png, (x + 50,-150))
         
         if random.randint(1, 200) <= 2:
@@ -490,8 +540,11 @@ while run:
                 screen.blit(pygame.transform.rotate(leaf_png, leafs[i].rotation), (leafs[i].x + x, leafs[i].y))
                 if leafs[i].y >= 700:
                     leafs_to_remove.append(i)
-            for i in range(len(leafs_to_remove)):
-                leafs.pop(leafs_to_remove[i])
+            try:
+                for i in range(len(leafs_to_remove)):
+                    leafs.pop(leafs_to_remove[i])
+            except:
+                pass
             leafs_to_remove = []
     screen.blit(floor, (x,0))
     
@@ -589,35 +642,66 @@ while run:
                 screen.blit(faded_black_button, (512,264))
                 if mouse_buttons[0]:
                     main_menu = False
-                    click_sfx.play()
+                    if SFX_music == True: click_sfx.play()
             if mouse_y >= 338 and mouse_y <= 402:
                 screen.blit(faded_black_button, (512,338))
                 if mouse_buttons[0]:
                     settings_menu = True
-                    click_sfx.play()
+                    if SFX_music == True: click_sfx.play()
             if mouse_y >= 412 and mouse_y <= 476:
                 screen.blit(faded_black_button, (512,412))
                 if mouse_buttons[0]:
                     run = False
-                    click_sfx.play()
+                    if SFX_music == True: click_sfx.play()
     
         pygame.mixer.music.set_volume(0.2)
     
     elif main_menu == True and settings_menu == True:
         screen.blit(faded_Black, (0,0))
         screen.blit(settings_lang, (512,264))
+        screen.blit(controls_png, (20,20))
+        if music == True: 
+            screen.blit(pygame.transform.scale_by(Music_png[0], 3),(974, 264))
+        else: screen.blit(pygame.transform.scale_by(Music_png[1], 3),(974, 264))
+
+        if mouse_x >= 974 and mouse_x <= 1070 and mouse_y >= 264 and mouse_y <= 360:
+            screen.blit(pygame.transform.scale(faded_black_button, (96, 96)), (974,264))
+            if mouse_buttons[0] and mouse_click_delay >= 20:
+                mouse_click_delay = 0
+                if music == True:
+                    music = False
+                    pygame.mixer.music.stop()
+                elif music == False:
+                    music = True
+                    pygame.mixer.music.play(-1)
         
+        if SFX_music == True: screen.blit(pygame.transform.scale_by(SFX_png[0], 3),(868, 264))
+        else: screen.blit(pygame.transform.scale_by(SFX_png[1], 3),(868, 264))
+
+        if mouse_x >= 868 and mouse_x <= 964  and mouse_y >= 264 and mouse_y <= 360:
+            screen.blit(pygame.transform.scale(faded_black_button, (96, 96)), (868,264))
+            if mouse_buttons[0] and mouse_click_delay >= 20:
+                mouse_click_delay = 0
+                if SFX_music == True:
+                    SFX_music = False
+                elif SFX_music == False:
+                    SFX_music = True
+                    
+
+
+
+
         if mouse_x >= 512 and mouse_x <= 768:
             if mouse_y >= 264 and mouse_y <= 328:
                 screen.blit(faded_black_button, (512,264))
                 if mouse_buttons[0] and lang_select_set == False and mouse_click_delay >= 20:
                     lang_select_set = True
                     mouse_click_delay = 0
-                    click_sfx.play()
+                    if SFX_music == True: click_sfx.play()
                 elif mouse_buttons[0] and lang_select_set == True and mouse_click_delay >= 20:
                     lang_select_set = False
                     mouse_click_delay = 0
-                    click_sfx.play()
+                    if SFX_music == True: click_sfx.play()
         else:
             lang_select_set = False
 
@@ -629,13 +713,13 @@ while run:
                     screen.blit(faded_black_button, (512,328))
                     if mouse_buttons[0]  and mouse_click_delay >= 20:
                         lang = "eng"
-                        click_sfx.play()
+                        if SFX_music == True: click_sfx.play()
                         mouse_click_delay = 0
                 if mouse_y >= 392 and mouse_y <= 456:
                     screen.blit(faded_black_button, (512,392))
                     if mouse_buttons[0]  and mouse_click_delay >= 20:
                         lang = "mkd"
-                        click_sfx.play()
+                        if SFX_music == True: click_sfx.play()
                         mouse_click_delay = 0
 
 
@@ -643,7 +727,10 @@ while run:
         settings_menu = False
         pygame.mixer.music.set_volume(0.5)
                 
-                
+
+    
+
+
     
     pygame.display.flip()
     clock.tick(60)
