@@ -146,6 +146,137 @@ leaf_png = pygame.image.load("assets/particles/leaf.png")
 leaf_png = pygame.transform.scale_by(leaf_png, 2)
 x_leaf = 0
 
+
+male_npc = [pygame.image.load("assets/npc/male_walking_left/male_left_walk0.png"), 
+            pygame.image.load("assets/npc/male_walking_left/male_left_walk1.png"),
+            pygame.image.load("assets/npc/male_walking_left/male_left_walk0.png"), pygame.image.load("assets/npc/male_walking_left/male_left_walk2.png")]
+female_npc = [pygame.image.load("assets/npc/female_walking_left/female_left_walk0.png"), 
+              pygame.image.load("assets/npc/female_walking_left/female_left_walk1.png"),
+                pygame.image.load("assets/npc/female_walking_left/female_left_walk0.png"),pygame.image.load("assets/npc/female_walking_left/female_left_walk2.png")]
+
+greetings = [pygame.image.load("assets/npc/greet_fingers.png"), pygame.image.load("assets/npc/greet_heart.png"), pygame.image.load("assets/npc/greet_smile.png")
+             , pygame.image.load("assets/npc/greet_thumbs.png")]
+
+female_english_greet = [pygame.mixer.Sound("assets/npc/female_greeting/english/cool.wav"), pygame.mixer.Sound("assets/npc/female_greeting/english/hello.wav"),
+                        pygame.mixer.Sound("assets/npc/female_greeting/english/hows it doin.wav"), pygame.mixer.Sound("assets/npc/female_greeting/english/sup.wav")
+                        , pygame.mixer.Sound("assets/npc/female_greeting/english/welcome back.wav")]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class npc:
+    def __init__(self, x, y, gender: str, speed):
+        self.x = x
+        self.y = y
+        self.speed = speed
+        self.side = "left"
+        self.calculated_coords = False
+        self.goto_x = None
+        self.wait = 0
+        self.gender = gender
+        self.texture_turn = 0
+        self.greeted = False
+        self.greet_texture = None
+        self.greet_texture_time = 0
+        if self.gender != "male" and self.gender != "female":
+            self.gender = "male"
+
+    def choose_side(self):
+        if abs(self.x - self.goto_x) <= 20:
+            if self.x > self.goto_x:
+                self.x -= 5
+            elif self.x < self.goto_x:
+                self.x += 5
+            
+            return "still"
+        elif self.goto_x > self.x:
+            return "right"
+        elif self.goto_x < self.x:
+            return "left"
+        
+
+    def calculate_coords(self):
+        if self.calculated_coords == False:
+            self.calculated_coords = True
+            self.goto_x = random.randint(1280, 8200)
+        if abs(self.x - self.goto_x) <= 20:
+            self.wait += 1
+        if self.wait >= random.randint(200,600):
+            self.wait = 0
+            self.calculated_coords = False
+        
+
+    def walk(self):
+        self.calculate_coords()
+        if abs(x_player - (self.x + x)) <= 50 and random.randint(1, 200) == 50 and self.greeted == False:
+            self.greeted = True
+            self.greet_texture = greetings[random.randint(0, 3)]
+            self.greet_texture_time = 0
+            if self.gender == "female":
+                if lang == "eng":
+                    female_english_greet[random.randint(0,4)].play()
+                    
+
+        if self.greet_texture_time < 300 and self.greeted == True:
+            screen.blit(pygame.transform.scale_by(self.greet_texture, 4), (self.x + x + 20, self.y - 80))
+            self.greet_texture_time += 1
+        if self.greet_texture_time > 300:
+            self.greet_texture_time = 0
+            self.greeted = False
+            
+            
+        
+        if self.x < self.goto_x: 
+            self.x += self.speed
+            
+        elif self.x > self.goto_x: 
+            self.x -= self.speed
+            
+        self.texture_turn += 0.1
+        if self.texture_turn > 4:
+            self.texture_turn = 0
+        
+
+    def draw(self):
+        if player_is_outside == False:
+            self.walk()
+            if self.gender == "male":
+                if self.choose_side() == "left":
+                    screen.blit(pygame.transform.scale_by(male_npc[int(self.texture_turn)], 5), (self.x + x, self.y))
+                elif self.choose_side() == "right":
+                    screen.blit(pygame.transform.flip(pygame.transform.scale_by(male_npc[int(self.texture_turn)], 5), True, False), (self.x + x , self.y))
+                elif self.choose_side() == "still":
+                    screen.blit(pygame.transform.scale_by(male_npc[int(0)], 5), (self.x + x, self.y))
+            if self.gender == "female":
+                if self.choose_side() == "left":
+                    screen.blit(pygame.transform.scale_by(female_npc[int(self.texture_turn)], 5), (self.x + x, self.y))
+                elif self.choose_side() == "right":
+                    screen.blit(pygame.transform.flip(pygame.transform.scale_by(female_npc[int(self.texture_turn)], 5), True, False), (self.x + x, self.y))
+                elif self.choose_side() == "still":
+                    screen.blit(pygame.transform.scale_by(female_npc[int(0)], 5), (self.x + x, self.y))
+
+npcs = []
+
+for i in range(random.randint(10,30)):
+    if random.randint(0,1) == 0:
+        npcs.append(npc(random.randint(1280, 8300), 600, "female", random.randint(2,6)))
+    else:
+        npcs.append(npc(random.randint(1280, 8300), 600, "male",random.randint(1,5)))
+
+
+
 class leaf:
     def __init__(self, x, y, rotation, turn):
         self.x = x
@@ -369,12 +500,16 @@ while run:
     if look == "right":
         screen.blit(pygame.transform.scale_by(pygame.transform.flip(pl_txr[int(pl_txr_trn)], True, False), 5), (x_player,580))
 
+    for i in range(len(npcs)):
+        npcs[i].draw()
+        
+
     if player_is_outside == True:
         screen.blit(museum_txr, (x + 1280, 80))
     if player_is_outside == False:
         leafs.clear()
         leafs_to_remove.clear()
-        
+
     for i in range(len(particles)):
         particles[i].draw()
         particles[i].y += particles[i].velocity
@@ -509,8 +644,7 @@ while run:
         pygame.mixer.music.set_volume(0.5)
                 
                 
-
-
+    
     pygame.display.flip()
     clock.tick(60)
 
