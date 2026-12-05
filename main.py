@@ -15,14 +15,30 @@ if os.path.exists(venv_py) and os.path.abspath(sys.executable) != os.path.abspat
 
 pygame.init()
 
+
+icon = pygame.image.load("assets/icon.png")
+simulation_logo = pygame.image.load("assets/logo.png")
+pygame.display.set_icon(icon)
+
+
+frame7_parts = [pygame.image.load("assets/frames/frame7_motif/part3_1.png"), pygame.image.load("assets/frames/frame7_motif/part3_2.png"),
+                pygame.image.load("assets/frames/frame7_motif/part4_left1.png"), pygame.image.load("assets/frames/frame7_motif/part4_middle1.png"),
+                pygame.image.load("assets/frames/frame7_motif/part4_right1.png"), pygame.image.load("assets/frames/frame7_motif/part4_top1.png")]
+
+frame7 = [pygame.image.load("assets/frames/frame7_motif/part1.png"), pygame.image.load("assets/frames/frame7_motif/part2.png"),
+          pygame.image.load("assets/frames/frame7_motif/part3.png"), pygame.image.load("assets/frames/frame7_motif/part4.png"),
+          pygame.image.load("assets/frames/frame7_motif/part5.png")]
 macedonian_text_frame = [pygame.image.load("assets/frames/frame0/macedonian.png"), pygame.image.load("assets/frames/frame1/macedonian.png"), pygame.image.load("assets/frames/frame2/macedonian.png"),
-pygame.image.load("assets/frames/frame3/macedonian.png"), pygame.image.load("assets/frames/frame4/macedonian.png"),  pygame.image.load("assets/frames/frame5/macedonian.png") , pygame.image.load("assets/frames/frame6/macedonian.png")                                                                                                                                                            ]
+pygame.image.load("assets/frames/frame3/macedonian.png"), pygame.image.load("assets/frames/frame4/macedonian.png"),  pygame.image.load("assets/frames/frame5/macedonian.png") , pygame.image.load("assets/frames/frame6/macedonian.png")  ,
+pygame.image.load("assets/frames/frame7_motif/macedonian.png")    , pygame.image.load("assets/frames/frame8/macedonian.png")  , pygame.image.load("assets/frames/frame9/image.png")                                                                                                                                                      ]
 english_text_frame = [pygame.image.load("assets/frames/frame0/english.png"), pygame.image.load("assets/frames/frame1/english.png"), pygame.image.load("assets/frames/frame2/english.png"),
-pygame.image.load("assets/frames/frame3/english.png") , pygame.image.load("assets/frames/frame4/english.png")  , pygame.image.load("assets/frames/frame5/english.png")  , pygame.image.load("assets/frames/frame6/english.png")                  ]
+pygame.image.load("assets/frames/frame3/english.png") , pygame.image.load("assets/frames/frame4/english.png")  , pygame.image.load("assets/frames/frame5/english.png")  , pygame.image.load("assets/frames/frame6/english.png")   ,
+pygame.image.load("assets/frames/frame7_motif/english.png"), pygame.image.load("assets/frames/frame8/english.png")  , pygame.image.load("assets/frames/frame9/image.png")               ]
 picture_frame = [pygame.image.load("assets/frames/frame0/frame.png"), pygame.image.load("assets/frames/frame1/frame.png"), pygame.image.load("assets/frames/frame2/frame.png"),
-pygame.image.load("assets/frames/frame3/frame.png"), pygame.image.load("assets/frames/frame4/frame.png") , pygame.image.load("assets/frames/frame5/frame.png")  , pygame.image.load("assets/frames/frame6/frame.png")               ]
+pygame.image.load("assets/frames/frame3/frame.png"), pygame.image.load("assets/frames/frame4/frame.png") , pygame.image.load("assets/frames/frame5/frame.png")  , pygame.image.load("assets/frames/frame6/frame.png"),  frame7 ,
+    pygame.image.load("assets/frames/frame8/frame.png") , pygame.image.load("assets/frames/frame9/frame.png")        ]
 
-
+red_bg = pygame.image.load("assets/frames/frame7_motif/bg.png")
 
 pygame.mixer.music.load("assets/music/simulation1.mp3")
 pygame.mixer.music.set_volume(0.5)
@@ -42,7 +58,7 @@ click_sfx = pygame.mixer.Sound("assets/sfx/player/interaction/click.wav")
 click_sfx.set_volume(0.5)
 
 screen = pygame.display.set_mode((1280, 720))
-pygame.display.set_caption("simulation")
+pygame.display.set_caption("Simulation - Etwinning project")
 clock = pygame.time.Clock()
 
 background_outside = pygame.image.load("assets/land/bg.png").convert_alpha()
@@ -70,6 +86,7 @@ faded_Black.fill((0,0,0,190))
 faded_black_button = pygame.Surface((256, 64), pygame.SRCALPHA)
 faded_black_button.fill((0,0,0,125))
 
+start_button = pygame.image.load("assets/buttons/menu/button_start.png")
 
 menu_play = pygame.image.load("assets/buttons/menu/button_play.png")
 menu_settings = pygame.image.load("assets/buttons/menu/button_settings.png")
@@ -97,11 +114,20 @@ pl_txr_trn = 0
 
 frame_txr = pygame.image.load("assets/land/frame.png")
 
+
+
+
+
+
 test_png = pygame.image.load("assets/land/pictures/test.png")
 test_png = pygame.transform.scale_by(test_png, 3)
 
 press_e = pygame.image.load("assets/buttons/press_e.png")
 press_e = pygame.transform.scale_by(press_e, 0.7)
+
+press_space = pygame.image.load("assets/buttons/press_space.png")
+press_space = pygame.transform.scale_by(press_space, 0.7)
+
 
 wood_particle = pygame.image.load("assets/player/particles/wood_particle.png")
 grass_particle = pygame.image.load("assets/player/particles/grass_particle.png")
@@ -133,8 +159,11 @@ class frame:
         self.frame_txr = pygame.transform.scale_by(frame_txr, 3)
         screen.blit(self.frame_txr, (self.x + x + 1280 ,self.y))
         if len(picture_frame) - 1 >= self.order - 1:
-            screen.blit(pygame.transform.scale(picture_frame[self.order - 1], (162,210)), (self.x + x + 1280 + 15 ,self.y + 15))
-
+            if self.order != 8:
+                screen.blit(pygame.transform.scale(picture_frame[self.order - 1], (162,210)), (self.x + x + 1280 + 15 ,self.y + 15))
+            if self.order == 8:
+                for self.i in range(len(frame7)):
+                    screen.blit(pygame.transform.scale(frame7[self.i], (162,210)), (self.x + x + 1280 + 15 ,self.y + 15))
 frms = []
 
 for i in range(10):
@@ -196,7 +225,13 @@ male_english_greet = [pygame.mixer.Sound("assets/npc/male_greeting/english/Cool.
                         pygame.mixer.Sound("assets/npc/male_greeting/english/Hows it doin.wav"), pygame.mixer.Sound("assets/npc/male_greeting/english/Sup.wav")
                         , pygame.mixer.Sound("assets/npc/male_greeting/english/Welcome back.wav")]
 
+male_macedonian_greet = [pygame.mixer.Sound("assets/npc/male_greeting/macedonian/Ej.wav"), pygame.mixer.Sound("assets/npc/male_greeting/macedonian/Kako e.wav"),
+                        pygame.mixer.Sound("assets/npc/male_greeting/macedonian/Kul.wav"), pygame.mixer.Sound("assets/npc/male_greeting/macedonian/Ubavo.wav")
+                        , pygame.mixer.Sound("assets/npc/male_greeting/macedonian/Zdravo.wav")]
 
+female_macedonian_greet = [pygame.mixer.Sound("assets/npc/female_greeting/macedonian/Ej.wav"), pygame.mixer.Sound("assets/npc/female_greeting/macedonian/Kako e.wav"),
+                        pygame.mixer.Sound("assets/npc/female_greeting/macedonian/Kul.wav"), pygame.mixer.Sound("assets/npc/female_greeting/macedonian/Ubavo.wav")
+                        , pygame.mixer.Sound("assets/npc/female_greeting/macedonian/Zdravo.wav")]
 
 
 
@@ -261,10 +296,13 @@ class npc:
             if self.gender == "female" and SFX_music == True:
                 if lang == "eng":
                     female_english_greet[random.randint(0,4)].play()
-
+                if lang == "mkd":
+                    female_macedonian_greet[random.randint(0,4)].play()
             if self.gender == "male" and SFX_music == True:
                 if lang == "eng":
                     male_english_greet[random.randint(0,4)].play()
+                if lang == "mkd":
+                    male_macedonian_greet[random.randint(0,4)].play()
                 
                     
 
@@ -325,7 +363,12 @@ class leaf:
 
 particles_to_remove = []
 
+space_key_down = 0
 
+main_menu1 = True
+game_launched = False
+game_launch_delay = 0
+x_player = -100
 
 leafs = []
 leafs_to_remove = []
@@ -358,16 +401,34 @@ while run:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        
-            
 
+    
+
+    if game_launched == False and x_player <= 560 and main_menu1 == False:
+        walking = True
+        if pl_txr_trn == 0:
+            pl_txr_trn = 1
+        pl_txr_trn += 0.1
+        look = "right"
+        if x_player <= 960:
+            x_player += 5
+        if pl_txr_trn > 4:
+            pl_txr_trn = 0
+        if round(pl_txr_trn, 1) == int(pl_txr_trn) * 4:
+            if player_is_outside == True:
+                walk_sfx_ = random.choice(walk_sfx)
+                walk_sfx_.set_volume(random.random())
+                if SFX_music == True: walk_sfx_.play()
+                particles.append(particle(x_player, 640, "grass", -10, 0))
+    elif game_launched == False and x_player >= 560:
+        game_launched = True
     keys = pygame.key.get_pressed()
     walking_out = False
     if walking == False:
         pl_txr_trn = 0
-    if not keys[pygame.K_a] or keys[pygame.K_LEFT] or not keys[pygame.K_d] or keys[pygame.K_RIGHT]:
+    if not keys[pygame.K_a] or keys[pygame.K_LEFT] or not keys[pygame.K_d] or keys[pygame.K_RIGHT] and game_launched == True:
             walking = False   
-    if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and inspect == False and main_menu == False:
+    if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and inspect == False and main_menu == False and game_launched == True:
         walking = True
         if pl_txr_trn == 0:
             pl_txr_trn = 1
@@ -391,7 +452,7 @@ while run:
         inspect_time = 0
         text_scroll = 0
     
-    if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and inspect == False  and main_menu == False:
+    if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and inspect == False  and main_menu == False and game_launched == True:
         walking = True
         if pl_txr_trn == 0:
             pl_txr_trn = 1
@@ -404,7 +465,7 @@ while run:
             x += 5
             if x >= 0 and x_player >= 0:
                 x_player -= 5
-    if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and (keys[pygame.K_d] or keys[pygame.K_RIGHT]):
+    if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and (keys[pygame.K_d] or keys[pygame.K_RIGHT])  and game_launched == True:
         walking = 0
         pl_txr_trn = 0
         if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and inspect == False  and main_menu == False:
@@ -442,7 +503,7 @@ while run:
     esc_but_time += 1
 
 
-    if keys[pygame.K_ESCAPE] and esc_but_time >= 20:
+    if keys[pygame.K_ESCAPE] and esc_but_time >= 20  and game_launched == True:
         esc_but_time = 0
         if SFX_music == True: open_sfx.play()
         if main_menu == False:
@@ -604,17 +665,80 @@ while run:
         if text_scroll_velocity <= -1:
             text_scroll_velocity += 1
         screen.blit(faded_Black, (0,0))
-        screen.blit(pygame.transform.scale_by(frame_txr, 5), (85,160))
+        frame_txr_inspect = frame_txr.convert_alpha()
+        frame_txr_inspect.set_alpha(255 - space_key_down * 6)
+        screen.blit(pygame.transform.scale_by(frame_txr_inspect, 5), (85,160))
         if current_frame + 1 <= len(picture_frame):
-            macedonian_text_frame[current_frame] = pygame.transform.scale_by(macedonian_text_frame[current_frame], 790 / macedonian_text_frame[current_frame].get_width())
-            english_text_frame[current_frame] = pygame.transform.scale_by(english_text_frame[current_frame], 790 / english_text_frame[current_frame].get_width())
+            try:
+                macedonian_text_frame[current_frame] = pygame.transform.scale_by(macedonian_text_frame[current_frame], 790 / macedonian_text_frame[current_frame].get_width())
+                english_text_frame[current_frame] = pygame.transform.scale_by(english_text_frame[current_frame], 790 / english_text_frame[current_frame].get_width())
+            except:
+                pass
             if lang == "mkd":
-                screen.blit(macedonian_text_frame[current_frame], (490,150 + text_scroll))
+                try:
+                    if current_frame != 7:
+                        screen.blit(macedonian_text_frame[current_frame], (490,150 + text_scroll))
+                    if current_frame == 7  and space_key_down > 0  and 1 / (space_key_down / 20) <= 0.9:
+                        screen.blit(pygame.transform.scale_by(macedonian_text_frame[current_frame], 1 / (space_key_down / 20)), (490 + space_key_down * 9,150 - space_key_down * 2))
+                    else:
+                        screen.blit(macedonian_text_frame[current_frame], (490,150 + text_scroll))
+                except:
+                    pass
             else:
-                screen.blit(english_text_frame[current_frame], (490,150 + text_scroll))
-            
-            screen.blit(pygame.transform.scale(picture_frame[current_frame], (270, 350)), (25 + 85, 25 + 160))
-        
+                try:
+                    if current_frame != 7:
+                        screen.blit(english_text_frame[current_frame], (490,150 + text_scroll))
+                    if current_frame == 7 and space_key_down > 0 and 1 / (space_key_down / 20) <= 0.9:
+                        screen.blit(pygame.transform.scale_by(english_text_frame[current_frame], 1 / (space_key_down / 20)), (490  + space_key_down * 9,150 - space_key_down * 2))
+                    else:
+                        screen.blit(english_text_frame[current_frame], (490,150 + text_scroll))
+                except: pass
+
+
+            if current_frame != 7:
+                screen.blit(pygame.transform.scale(picture_frame[current_frame], (270, 350)), (25 + 85, 25 + 160))
+            elif current_frame == 7:
+                for i in range(len(frame7)):
+                    if keys[pygame.K_SPACE]:
+                        if space_key_down >= 50 and i != 2 and i != 3:
+                            
+                            screen.blit(pygame.transform.scale(picture_frame[current_frame][i], (270, 350)), (25 + 85 + i * space_key_down * 3, 25 + 160))
+                        if space_key_down >= 50 and i == 2 or i == 3:
+                            space_key_down1 += 1
+                            if space_key_down1 >= 50:
+                                space_key_down1 = 50
+                            faded_Black.fill((0, 0, 0, 190 - space_key_down * 2))
+                            for j in range(len(frame7_parts)):
+                                if i == 2:
+                                    if j == 0:
+                                        
+                                        screen.blit(pygame.transform.scale(frame7_parts[j], (270, 350)), (25 + 85 + i * space_key_down * 3, 25 + 160 + 3 * space_key_down1))
+                                    if j == 1:
+                                        screen.blit(pygame.transform.scale(frame7_parts[j], (270, 350)), (25 + 85 + i * space_key_down * 3, 25 + 160 + 3 * space_key_down1 *  -1))
+                                if i == 3:
+                                    if j == 2:
+                                        screen.blit(pygame.transform.scale(frame7_parts[j], (270, 350)), (25 + 85 + i * space_key_down * 3, 25 + 160 + 2 * space_key_down1))
+                                    if j == 3:
+                                        screen.blit(pygame.transform.scale(frame7_parts[j], (270, 350)), (25 + 85 + i * space_key_down * 3, 25 + 160 + 3 * space_key_down1))
+                                    if j == 4:
+                                        screen.blit(pygame.transform.scale(frame7_parts[j], (270, 350)), (25 + 85 + i * space_key_down * 3, 25 + 160 + 2 * space_key_down1))
+                                    if j == 5:
+                                        screen.blit(pygame.transform.scale(frame7_parts[j], (270, 350)), (25 + 85 + i * space_key_down * 3, 25 + 160 + 3 * space_key_down1 * -1))
+                        
+                        elif space_key_down < 50:
+
+                            screen.blit(pygame.transform.scale(picture_frame[current_frame][i], (270, 350)), (25 + 85 + i * space_key_down * 3, 25 + 160))
+                        space_key_down += 1
+                        if space_key_down >= 50:
+                            #screen.blit(pygame.transform.scale(picture_frame[current_frame][i], (270, 350)), (25 + 85 + i, 25 + 160))
+                            space_key_down = 50
+
+                    else:
+                        screen.blit(pygame.transform.scale(picture_frame[current_frame][i], (270, 350)), (25 + 85, 25 + 160))
+                        screen.blit(press_space, (10,10))
+                        space_key_down = 0
+                        space_key_down1 = 0
+                        faded_Black.fill((0, 0, 0, 190))
         #screen.blit(scroll_leader, (1240,200))
         #screen.blit(scroll_button, (1240,200))
         if event.type == pygame.MOUSEWHEEL and main_menu == False:
@@ -728,10 +852,41 @@ while run:
         pygame.mixer.music.set_volume(0.5)
                 
 
-    
+    if main_menu1 == True:
+        screen.blit(faded_Black,(0,0))
+        screen.blit(start_button, (512,338))
+        screen.blit(pygame.transform.scale_by(simulation_logo, 0.4), (215,10))
+        screen.blit(pygame.transform.scale_by(controls_png, 0.7), (20,580))
+        if music == True: 
+                    screen.blit(pygame.transform.scale_by(Music_png[0], 3),(1164, 20))
+        else: screen.blit(pygame.transform.scale_by(Music_png[1], 3),(1164, 20))
+        
+        if mouse_x >= 1164 and mouse_x <= 1260 and mouse_y >= 20 and mouse_y <= 116:
+                    screen.blit(pygame.transform.scale(faded_black_button, (96, 96)), (1164,20))
+                    if mouse_buttons[0] and mouse_click_delay >= 20:
+                        mouse_click_delay = 0
+                        if music == True:
+                            music = False
+                            pygame.mixer.music.stop()
+                        elif music == False:
+                            music = True
+                            pygame.mixer.music.play(-1)
 
-
-    
+        if SFX_music == True: screen.blit(pygame.transform.scale_by(SFX_png[0], 3),(1048, 20))
+        else: screen.blit(pygame.transform.scale_by(SFX_png[1], 3),(1048, 20))
+        if mouse_x >= 1048 and mouse_x <= 1144  and mouse_y >= 20 and mouse_y <= 116:
+                    screen.blit(pygame.transform.scale(faded_black_button, (96, 96)), (1048,20))
+                    if mouse_buttons[0] and mouse_click_delay >= 20:
+                        mouse_click_delay = 0
+                        if SFX_music == True:
+                            SFX_music = False
+                        elif SFX_music == False:
+                            SFX_music = True
+        if mouse_y >= 338 and mouse_y <= 402 and mouse_x >= 512 and mouse_x <= 768 and main_menu1 == True:
+            screen.blit(faded_black_button, (512,338))
+            if mouse_buttons[0]:
+                main_menu1 = False
+                if SFX_music == True: click_sfx.play()
     pygame.display.flip()
     clock.tick(60)
 
